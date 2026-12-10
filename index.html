@@ -39,8 +39,26 @@ a{color:inherit}img,video,svg{display:block;max-width:100%}button{font:inherit;c
 @media (min-width:60rem){.grid{grid-template-columns:var(--rail) minmax(0,1fr)}.grid>.main{grid-column:2}.rail{position:sticky;top:1.5rem;align-self:start}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<!-- Meta Pixel Code -->
+<script>
+if (/(^|\.)afkalgo\.com$/.test(location.hostname)) {
+!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '1651085196198399');
+fbq('track', 'PageView');
+}
+</script>
+<!-- End Meta Pixel Code -->
 </head>
 <body>
+<noscript><img height="1" width="1" style="display:none" alt=""
+src="https://www.facebook.com/tr?id=1651085196198399&amp;ev=PageView&amp;noscript=1"></noscript>
 
 <style>
 .top{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding-block:1rem}
@@ -547,13 +565,45 @@ a{color:inherit}img,video,svg{display:block;max-width:100%}button{font:inherit;c
   }
 
   /* ---------- Tracking: one place for every number you want to watch ----------
-     Events land in window.dataLayer, and in Meta Pixel / Google tag if you add them. */
+     Events land in window.dataLayer, and in Meta Pixel / Google tag when they are on the page.
+     The Meta Pixel itself is added to the live copy only (scripts/build_deploy.py), never to a preview. */
+  const META_STANDARD = {      // Meta's own names for the actions that mean a real lead. A later campaign can aim at these
+    call_booked: 'Schedule',
+    text_click: 'Contact',
+    call_click: 'Contact'
+  };
   function track(name, data = {}) {
     try {
       (window.dataLayer = window.dataLayer || []).push({ event: 'afk_' + name, ...data });
-      if (typeof window.fbq === 'function') window.fbq('trackCustom', name, data);
+      if (typeof window.fbq === 'function') {
+        window.fbq('trackCustom', name, data);
+        if (META_STANDARD[name]) window.fbq('track', META_STANDARD[name]);
+      }
       if (typeof window.gtag === 'function') window.gtag('event', name, data);
     } catch (e) { /* tracking must never break the page */ }
+  }
+
+  /* The ad's tags (utm_source and friends) ride along to Calendly, so each booking shows which ad it came from. */
+  const UTM = {};
+  try {
+    const tags = new URLSearchParams(location.search);
+    ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'].forEach((k) => {
+      const v = (tags.get(k) || '').trim().slice(0, 200);
+      if (v) UTM[k] = v;
+    });
+  } catch (e) { /* no tags, no problem */ }
+  function calendlyLink() {      // the plain calendar link, with the tags added
+    try {
+      const u = new URL(SITE.calendlyUrl);
+      Object.keys(UTM).forEach((k) => u.searchParams.set(k, UTM[k]));
+      return u.href;
+    } catch (e) { return SITE.calendlyUrl; }
+  }
+  function calendlyTags() {      // the same tags, in the names Calendly's embed expects
+    const names = { utm_source: 'utmSource', utm_medium: 'utmMedium', utm_campaign: 'utmCampaign', utm_content: 'utmContent', utm_term: 'utmTerm' };
+    const out = {};
+    Object.keys(UTM).forEach((k) => { out[names[k]] = UTM[k]; });
+    return out;
   }
   document.addEventListener('click', (e) => {
     const el = e.target.closest('[data-track]');
@@ -679,8 +729,8 @@ a{color:inherit}img,video,svg{display:block;max-width:100%}button{font:inherit;c
     if (calendarMounted || !SITE.calendlyUrl) return;
     calendarMounted = true;
     const host = $('#calEmbed'), help = $('#calHelp'), openInTab = $('#calOpen');
-    $('#calLink').href = SITE.calendlyUrl;
-    $('#calOpenLink').href = SITE.calendlyUrl;
+    $('#calLink').href = calendlyLink();
+    $('#calOpenLink').href = calendlyLink();
     let live = false;
     const useButton = () => { if (live) return; host.hidden = true; help.hidden = true; openInTab.hidden = false; };
     $('#calText').hidden = true;
@@ -691,7 +741,7 @@ a{color:inherit}img,video,svg{display:block;max-width:100%}button{font:inherit;c
     s.onload = () => {
       try {
         openInTab.hidden = true; host.hidden = false;
-        window.Calendly.initInlineWidget({ url: SITE.calendlyUrl, parentElement: host, resize: true });
+        window.Calendly.initInlineWidget({ url: SITE.calendlyUrl, parentElement: host, resize: true, utm: calendlyTags() });
         live = true; help.hidden = false;
       } catch (e) { useButton(); }
     };
