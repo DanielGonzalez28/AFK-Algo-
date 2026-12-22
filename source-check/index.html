@@ -1,0 +1,1425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Source Check by AFK Algo | See which parts of an AI answer hold up</title>
+<link rel="canonical" href="https://afkalgo.com/source-check/">
+<meta name="description" content="Paste an AI answer or an X post. Source Check traces every claim to its source and marks it keep or drop. 3 free checks, no card. A research tool from AFK Algo, not trading advice.">
+<meta name="theme-color" content="#EEF0EC">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://afkalgo.com/source-check/">
+<meta property="og:site_name" content="AFK Algo">
+<meta property="og:title" content="See which parts of an AI answer hold up before you trade on it.">
+<meta property="og:description" content="Paste an AI answer or an X post and see every claim traced to its source and marked keep or drop.">
+<meta property="og:image" content="https://afkalgo.com/source-check/og-source-check.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Source Check by AFK Algo. A sample AI answer marked up: kept statements underlined, dropped statements struck through. Keep 4. Drop 5.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="https://afkalgo.com/favicon.ico" sizes="32x32">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&amp;family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&amp;display=swap" rel="stylesheet">
+<style>
+/* ============ Design tokens ============
+   Every color, type size, gap, control height and corner on this page comes from this block.
+   The page is a proof sheet: light paper, ink, and one blue pencil. Blue is spent on two things only:
+   the one action (run a free check) and what is worth keeping. Red marks a contradicted statement and errors. */
+:root{
+  /* Color: six named roles */
+  --page:#EEF0EC;    /* Newsprint: the page */
+  --sheet:#FFFFFF;   /* Sheet: the checked text, form fields */
+  --ink:#14181D;     /* Ink: text, strike-throughs, the dark bands */
+  --margin:#5A636E;  /* Margin gray: notes and secondary text */
+  --accent:#1A56C4;  /* Pencil blue: the one action, and what to keep */
+  --wrong:#B4261A;   /* Correction red: a contradicted statement, and errors */
+  /* Mixed from the six, never typed in by hand */
+  --rule:color-mix(in srgb,var(--margin) 32%,var(--page));
+  --wash:color-mix(in srgb,var(--margin) 14%,var(--sheet));
+  --accent-press:color-mix(in srgb,var(--accent) 84%,var(--ink));
+  --on-ink:var(--page);
+  --on-ink-quiet:color-mix(in srgb,var(--page) 72%,var(--ink));
+  /* Type: a display serif (the AFK Algo wordmark's family) and a newsroom grotesque for everything Source Check says */
+  --display:"Source Serif 4",Georgia,"Times New Roman",serif;
+  --body:"Schibsted Grotesk",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --t-xs:.8125rem;--t-sm:.9375rem;--t-md:1.0625rem;--t-lg:1.25rem;
+  --t-xl:clamp(1.5rem,1.25rem + 1.2vw,2rem);
+  --t-2xl:clamp(1.875rem,1.3rem + 2.6vw,2.75rem);
+  --t-3xl:clamp(2.5rem,1.5rem + 5vw,4.5rem);
+  /* Space: 4, 8, 12, 16, 24, 40, 64, 104 */
+  --s-1:.25rem;--s-2:.5rem;--s-3:.75rem;--s-4:1rem;--s-5:1.5rem;--s-6:2.5rem;--s-7:4rem;--s-8:6.5rem;
+  --edge:clamp(1rem,4vw,2.5rem);  /* the page's side margin */
+  /* Control heights: nothing you can press is shorter than --h-1 */
+  --h-1:2.75rem;--h-2:3.25rem;--top:4rem;
+  /* Corners: 4 for marks and chips, 8 for buttons and fields. Bands and rules are square. */
+  --r-1:4px;--r-2:8px;
+  color-scheme:light;
+}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:calc(var(--top) + var(--s-4))}
+body{margin:0;background:var(--page);color:var(--ink);font:400 var(--t-md)/1.55 var(--body);-webkit-font-smoothing:antialiased}
+h1,h2,h3,p,figure,ul,ol,dl,dd{margin:0;padding:0}ul,ol{list-style:none}p{text-wrap:pretty}
+h1,h2{font-family:var(--display);font-weight:600;letter-spacing:-.015em;text-wrap:balance}
+h2{font-size:var(--t-xl);line-height:1.12}
+h3{font-size:var(--t-md);font-weight:700}
+a{color:inherit;text-underline-offset:.25em;text-decoration-thickness:1px}
+button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px;border-radius:var(--r-1)}
+.sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.wrap{width:100%;max-width:70rem;margin-inline:auto;padding-inline:var(--edge)}
+/* The one primary action. */
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:var(--h-2);padding:0 var(--s-5);border:1px solid var(--accent);border-radius:var(--r-2);background:var(--accent);color:var(--sheet);font:700 var(--t-md)/1 var(--body);text-decoration:none}
+.btn:hover{background:var(--accent-press);border-color:var(--accent-press)}
+.btn[disabled]{background:var(--margin);border-color:var(--margin);cursor:progress}
+/* Every other button is ink on paper. */
+.btn-quiet{background:transparent;border-color:var(--ink);color:var(--ink)}
+.btn-quiet:hover{background:var(--wash);border-color:var(--ink)}
+.btn-ink{background:var(--ink);border-color:var(--ink);color:var(--page)}
+.btn-ink:hover{background:var(--margin);border-color:var(--margin)}
+.textbtn{min-height:var(--h-1);padding:0;border:0;background:none;color:var(--ink);font-weight:500;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.3em}
+.textbtn:hover{text-decoration-thickness:2px}
+/* A plain note: set off by rules, no stripe, no box. */
+.notice{margin-top:var(--s-4);padding-block:var(--s-3);border-block:1px solid var(--rule);font-size:var(--t-sm);max-width:44rem}
+/* To-do notes for the owner. They show in the preview and on a local copy, never on afkalgo.com. */
+.todo{margin-top:var(--s-4);padding:var(--s-3) var(--s-4);border:1px dashed var(--margin);border-radius:var(--r-1);font-size:var(--t-sm);color:var(--margin);max-width:44rem}
+/* The sheet: the paper the checked words sit on. */
+.sheet{background:var(--sheet);border-radius:var(--r-1);padding:clamp(var(--s-4),4vw,var(--s-6))}
+.sheet-body{font:400 var(--t-md)/1.8 var(--display);white-space:pre-wrap;overflow-wrap:anywhere}
+/* Marks on the sheet. Keep = a blue line under it. Drop = struck through. The shape carries the meaning; color backs it up. */
+.m{background:none;color:inherit;text-decoration-skip-ink:none;scroll-margin-block:var(--s-8)}
+.m-primary,.m-secondhand{text-decoration-line:underline;text-decoration-thickness:2px;text-decoration-color:var(--accent);text-underline-offset:.26em}
+.m-secondhand{text-decoration-style:dashed}
+.m-disputed,.m-unsourced,.m-opinion{color:var(--margin);text-decoration-line:line-through;text-decoration-thickness:1.5px;text-decoration-color:var(--margin)}
+.m-disputed{text-decoration-style:double;text-decoration-color:var(--wrong)}
+.m-unsourced{text-decoration-style:dotted}
+.m-opinion{background:var(--wash);padding:.1em .12em;border-radius:var(--r-1);-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.m.is-hit{outline:2px solid var(--ink);outline-offset:2px;border-radius:var(--r-1)}
+/* A status label: a short stroke in the same style as on the sheet, then the words in ink. */
+.st{display:inline-flex;align-items:baseline;gap:var(--s-2);font-weight:500}
+.st::before{content:"";flex:none;position:relative;top:-.3em;width:1.25rem;border-bottom:2px solid var(--accent)}
+.st-secondhand::before{border-bottom-style:dashed}
+.st-disputed::before{border-bottom:4px double var(--wrong)}
+.st-unsourced::before{border-bottom:2px dotted var(--margin)}
+.st-opinion::before{top:.08em;height:.75rem;border-bottom:0;border-radius:var(--r-1);background:color-mix(in srgb,var(--margin) 36%,var(--sheet))}
+.num{color:var(--accent)}
+/* The follow line: asked for only after something has been given. A plain line, no button. */
+.follow{margin-top:var(--s-5);max-width:40rem;font-weight:500}
+/* A section: space above and below, a rule on top. */
+.band{padding-block:var(--s-7);border-top:1px solid var(--rule)}
+.lede{margin-top:var(--s-3);max-width:40rem;color:var(--margin)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<!-- Meta Pixel: the same pixel as afkalgo.com. It only loads on afkalgo.com. -->
+<script>
+if (/(^|\.)afkalgo\.com$/.test(location.hostname)) {
+!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '1651085196198399');
+fbq('track', 'PageView');
+}
+</script>
+</head>
+<body>
+
+<!-- ============ Header: the wordmark, and the one action once the paste box has scrolled away ============ -->
+<style>
+.top{position:sticky;top:0;z-index:5;background:var(--page);border-bottom:1px solid var(--rule)}
+.top-in{display:flex;align-items:center;gap:var(--s-4);min-height:var(--top)}
+.logo{display:inline-flex;align-items:center;min-height:var(--h-1);color:var(--ink);text-decoration:none}
+.logo svg{display:block;height:2rem;width:auto}
+.top-name{color:var(--margin);font-weight:500;white-space:nowrap}
+.top .btn{margin-left:auto;min-height:var(--h-1);padding-inline:var(--s-4);font-size:var(--t-sm);white-space:nowrap}
+@media (max-width:30rem){.top.has-cta .top-name{display:none}}
+</style>
+<header class="top" id="top">
+  <div class="wrap top-in">
+    <a class="logo" href="https://afkalgo.com/" aria-label="AFK Algo home">
+      <svg viewBox="-0.8 -30.9 591.5 164.7" aria-hidden="true" focusable="false"><path fill="currentColor" d="M-0.2 99.5V92.7L14.4 90.5H17.1L31.9 92.7V99.5ZM8.8 99.5 41.8 3H53.7L86.6 99.5H67.5L40.8 18H43.6L42.9 20.1L16.4 99.5ZM23.9 69.9V62.3H66V69.9ZM52 99.5V92.8L69.4 90.7H75.5L93.8 92.8V99.5ZM100.4 99.5V92.7L120.3 90.5H125.1L145 92.7V99.5ZM112.4 99.5Q112.7 92.1 112.8 84.7Q112.8 77.4 112.8 69.8Q112.8 62.2 112.8 54.7V48.4Q112.8 40.9 112.8 33.4Q112.8 25.9 112.8 18.4Q112.7 10.9 112.4 3.5H131.9Q131.8 10.7 131.6 18.2Q131.5 25.7 131.5 33.2Q131.5 40.7 131.5 48.4V53.5Q131.5 61.5 131.5 69.2Q131.5 77 131.6 84.5Q131.8 92 131.9 99.5ZM122.1 54.1V46.5H155.2V54.1ZM152.8 68 150.7 52.6V48.4L152.8 33.8H160.3V68ZM100.4 10.3V3.5H122.1V12.4H120.3ZM164.7 28.7 160.9 6.8 166 11.1H122.1V3.5H173.7L174.7 28.7ZM192.6 99.5Q192.9 92.1 193 84.7Q193.1 77.4 193.1 69.8Q193.1 62.2 193.1 54.7V48.4Q193.1 40.9 193.1 33.4Q193.1 25.9 193 18.4Q192.9 10.9 192.6 3.5H211.3Q211.2 10.7 211.1 18.2Q210.9 25.7 210.9 33.2Q210.9 40.7 210.9 48.4V57Q210.9 63.3 210.9 70.3Q210.9 77.3 211.1 84.6Q211.2 92 211.3 99.5ZM180.6 99.5V92.7L200.5 90.5H204.1L222.9 92.7V99.5ZM180.6 10.3V3.5H223.6V10.3L204.1 12.4H200.5ZM233.4 99.5V92.7L251.8 90.5H254.5L272.7 92.7V99.5ZM236.1 10.3V3.5H269.4V10.3L253 12.4L249.5 12.8ZM202.3 75.9 201.7 66H202.3L207 60.3L253.1 3.5H262.8ZM247 99.5 220.6 48.5 231.9 35.1 266.9 99.5ZM302 99.5V92.7L316.6 90.5H319.4L334.2 92.7V99.5ZM311 99.5 344.1 3H355.9L388.8 99.5H369.7L343 18H345.8L345.1 20.1L318.6 99.5ZM326.1 69.9V62.3H368.2V69.9ZM354.3 99.5V92.8L371.6 90.7H377.8L396 92.8V99.5ZM402.6 99.5V93.6L417.7 90.7H424.5L440.1 93.6V99.5ZM412.3 99.5Q412.5 94.4 412.6 89.4Q412.6 84.3 412.7 79.2Q412.8 74.2 412.8 69.1V14.1L402.2 12.7V7L428.4 0.5L430.6 1.8L430 22.3V69.1Q430 74.2 430 79.2Q430.1 84.3 430.2 89.4Q430.3 94.4 430.4 99.5ZM474.3 133.3Q464.3 133.3 458.1 131Q452 128.8 449.2 124.9Q446.4 121 446.4 116.5Q446.4 112.7 448.3 109.5Q450.3 106.3 454.6 103.6Q458.9 100.8 465.9 98.7L467.2 99.7Q464.7 101.8 463 103.9Q461.4 106 460.6 108.2Q459.9 110.4 459.9 113.1Q459.9 117.3 461.9 120.1Q463.9 123 468 124.3Q472 125.7 477.9 125.7Q485.8 125.7 491 124Q496.2 122.3 498.8 119.4Q501.4 116.5 501.4 112.7Q501.4 108.1 498.3 105.2Q495.3 102.2 488.1 102.2H472.6Q469.4 102.2 466.7 102Q464 101.8 461.8 101.3V100.8Q456.3 99.4 453.4 96.2Q450.6 93.1 450.6 88.3Q450.6 84 453.5 79.7Q456.4 75.3 462.9 70.3V68.7L468.1 71.2Q465.4 73.9 464.2 76.1Q463 78.3 463 80.6Q463 84.2 465.3 86Q467.6 87.7 472.5 87.7H489.4Q498.7 87.7 504.5 90.1Q510.3 92.5 513 96.8Q515.6 101.2 515.6 107Q515.6 112.1 512.9 116.8Q510.2 121.5 505 125.2Q499.8 129 492.1 131.2Q484.4 133.3 474.3 133.3ZM477.6 75.2Q468.8 75.2 462.5 72.4Q456.2 69.5 452.9 64.3Q449.6 59 449.6 51.8Q449.6 44.6 452.9 39.3Q456.3 34 462.6 31.1Q468.9 28.2 477.7 28.2Q482.8 28.2 486.9 29.2Q491.1 30.1 494.4 31.9Q497.7 33.7 500.1 36.2L500.5 36.6Q503 39.5 504.3 43.4Q505.7 47.2 505.7 51.8Q505.7 58.8 502.3 64.1Q499 69.4 492.7 72.3Q486.4 75.2 477.6 75.2ZM477.4 69.1Q481.5 69.1 484.3 66.9Q487.1 64.7 488.5 60.7Q489.9 56.7 489.9 51.4Q489.9 46.2 488.5 42.4Q487.1 38.5 484.4 36.5Q481.7 34.4 477.8 34.4Q474 34.4 471.1 36.6Q468.3 38.7 466.9 42.6Q465.4 46.5 465.4 51.8Q465.4 57 466.8 60.9Q468.2 64.8 470.8 67Q473.5 69.1 477.4 69.1ZM495.1 39.6V35.3H496.1L514.4 28.1L516.6 29.5V39.6ZM555.4 101.5Q545.7 101.5 537.8 97.2Q529.9 92.9 525.2 84.7Q520.6 76.4 520.6 64.9Q520.6 53.3 525.4 45.1Q530.3 36.9 538.2 32.6Q546.1 28.2 555.4 28.2Q564.7 28.2 572.6 32.5Q580.5 36.8 585.4 45.1Q590.3 53.3 590.3 64.9Q590.3 76.5 585.6 84.7Q580.9 92.9 573 97.2Q565.1 101.5 555.4 101.5ZM555.4 94.5Q560.6 94.5 564.2 91.3Q567.8 88.1 569.6 81.6Q571.5 75.1 571.5 65.1Q571.5 55 569.6 48.4Q567.8 41.9 564.2 38.6Q560.6 35.3 555.4 35.3Q550.2 35.3 546.6 38.6Q543 41.9 541.2 48.4Q539.4 55 539.4 65.1Q539.4 75.1 541.2 81.6Q543 88.1 546.6 91.3Q550.2 94.5 555.4 94.5Z"></path></svg>
+    </a>
+    <span class="top-name" id="topName">Source Check</span>
+    <button class="btn" id="topCta" type="button" hidden>Run a free check</button>
+  </div>
+</header>
+
+<main>
+
+<!-- ============ Hero: the outcome, the paste box, one action. Beside it, the sample answer marked up. ============ -->
+<style>
+.hero{padding-block:var(--s-6) var(--s-7)}
+.hero-grid{display:grid;gap:var(--s-6)}
+.hero-grid>*{min-width:0}
+.hero h1{font-size:var(--t-2xl);line-height:1.06;max-width:20ch}
+.hero h1 span{display:block}
+.hero-sub{margin-top:var(--s-4);max-width:32rem;font-size:var(--t-lg);line-height:1.4;color:var(--margin)}
+.kind{display:inline-flex;gap:var(--s-1);min-width:0;margin:var(--s-5) 0 0;padding:var(--s-1);border:1px solid var(--margin);border-radius:var(--r-2);background:var(--sheet)}
+.kind label{position:relative;display:inline-flex}
+.kind input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.kind span{display:inline-flex;align-items:center;min-height:2.5rem;padding:0 var(--s-4);border-radius:var(--r-1);color:var(--margin);font-weight:500}
+.kind input:checked+span{background:var(--ink);color:var(--page)}
+.kind input:focus-visible+span{outline:3px solid var(--ink);outline-offset:2px}
+.field{display:grid;gap:var(--s-2);margin-top:var(--s-4)}
+.field label{font-weight:500;font-size:var(--t-sm)}
+.field textarea,.field input{width:100%;background:var(--sheet);border:1px solid var(--margin);border-radius:var(--r-2);padding:var(--s-3) var(--s-4);color:var(--ink);line-height:1.5}
+.field textarea{min-height:9rem;resize:vertical;font-family:var(--display)}
+.field textarea::placeholder,.field input::placeholder{color:var(--margin);opacity:1}
+.field textarea:focus-visible,.field input:focus-visible{border-radius:var(--r-2)}
+.field [aria-invalid="true"]{border-color:var(--wrong)}
+.count{font-size:var(--t-xs);color:var(--margin)}
+.count.over{color:var(--wrong)}
+.form-error{margin-top:var(--s-4);color:var(--wrong);font-weight:500}
+.actions{margin-top:var(--s-5)}
+.reducer{margin-top:var(--s-3);font-weight:500}
+.fine{margin-top:var(--s-2);max-width:32rem;font-size:var(--t-sm);color:var(--margin)}
+.fine .textbtn{font-size:var(--t-sm);color:var(--margin)}
+.working{margin-top:var(--s-4);max-width:32rem}
+.working p{font-weight:500}
+.working small{display:block;margin-top:var(--s-1);font-size:var(--t-sm);color:var(--margin)}
+/* The one user-triggered animation on the page: the bar that runs while a check is running. */
+.bar{height:3px;margin-bottom:var(--s-3);background:var(--rule);overflow:hidden}
+.bar::before{content:"";display:block;width:35%;height:100%;background:var(--ink);animation:slide 1.6s ease-in-out infinite alternate}
+@keyframes slide{from{transform:translateX(0)}to{transform:translateX(186%)}}
+.hero-sample figcaption{margin-top:var(--s-3);font-size:var(--t-sm);color:var(--margin)}
+.hero-verdict{font:600 var(--t-xl)/1.05 var(--display);letter-spacing:-.015em;margin-bottom:var(--s-3)}
+.hero-lean{margin-top:var(--s-4);padding-top:var(--s-3);border-top:1px solid var(--rule);font-size:var(--t-sm);font-weight:500}
+.hero-img{display:block;width:100%;height:auto;border-radius:var(--r-1)}
+.hero .limits{margin-top:0;padding:clamp(var(--s-4),4vw,var(--s-6));background:var(--sheet);border-radius:var(--r-1)}
+@media (max-width:40rem){.field textarea{min-height:6.5rem}.hero-sub{font-size:var(--t-md)}}
+@media (min-width:62rem){.hero-grid{grid-template-columns:minmax(0,7fr) minmax(0,6fr);align-items:start;gap:var(--s-7)}}
+</style>
+<section class="hero wrap" aria-labelledby="h-hero">
+  <div class="hero-grid">
+    <div>
+      <h1 id="h-hero">See which parts of an AI answer hold up before you trade on it.</h1>
+      <p class="hero-sub" id="heroSub">Paste an AI answer or an X post and see every claim traced to its source and marked keep or drop.</p>
+
+      <p class="notice" id="modeNote" hidden></p>
+
+      <form id="checkForm" novalidate>
+        <fieldset class="kind">
+          <legend class="sr">What are you checking?</legend>
+          <label><input type="radio" name="kind" id="kindAi" value="ai" checked><span>AI answer</span></label>
+          <label><input type="radio" name="kind" id="kindPost" value="post"><span>X post</span></label>
+        </fieldset>
+        <div class="field">
+          <label for="answer" id="answerLabel">The AI&rsquo;s answer</label>
+          <textarea id="answer" name="answer" rows="5" placeholder="Paste the full answer here." aria-describedby="answerCount"></textarea>
+          <p class="count" id="answerCount">0 of 6,000 characters</p>
+        </div>
+        <div class="field" id="emailRow" hidden>
+          <label for="email">Your email</label>
+          <input id="email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com" aria-describedby="emailHelp">
+          <p class="count" id="emailHelp"></p>
+        </div>
+        <p class="form-error" id="formError" role="alert" hidden></p>
+        <div class="actions">
+          <button class="btn" id="checkBtn" type="submit">Check sources</button>
+        </div>
+        <div class="working" id="working" hidden>
+          <div class="bar" aria-hidden="true"></div>
+          <p id="workingText" aria-live="polite"></p>
+          <small>Keep this page open while it runs.</small>
+        </div>
+        <p class="reducer" id="freeLine">3 free checks. No card.</p>
+        <p class="fine" id="fine">A research tool, not trading advice. Your text goes to our server and to an AI model to run the check. Our server does not save it.</p>
+        <p class="fine" id="memberLine"><button class="textbtn" id="memberBtn" type="button">Already a member? Enter your email</button></p>
+      </form>
+    </div>
+
+    <div id="heroPic">
+      <figure class="hero-sample" id="specimen">
+        <div class="sheet">
+          <p class="hero-verdict">Keep <span class="num">4</span>. Drop 5.</p>
+          <p class="sheet-body" id="heroSheet">Nvidia still looks like <mark class="m m-opinion">one of the strongest names in the market</mark>. The company reported <mark class="m m-primary">record fiscal 2025 revenue of $130.5 billion, up 114% from the year before</mark>, and <mark class="m m-primary">its data center business brought in $115.2 billion of that</mark>. <mark class="m m-primary">It completed a 10-for-1 stock split in June 2024.</mark> <mark class="m m-secondhand">Nvidia controls about 90% of the AI chip market</mark>, and <mark class="m m-disputed">its gross margin has stayed above 80%</mark>. With AI spending still accelerating, <mark class="m m-opinion">the stock is likely to keep outperforming</mark>, and <mark class="m m-opinion">any pullback is a buying opportunity</mark>. <mark class="m m-opinion">Most analysts agree it remains a strong buy.</mark> This is not financial advice.</p>
+          <p class="hero-lean">All 4 opinions lean bullish. The answer never makes the case for the other side.</p>
+        </div>
+        <figcaption>A sample. We wrote this answer in the style of a chatbot; the sources behind the marks are real. Underlined is worth keeping. Struck through is not.</figcaption>
+      </figure>
+    </div>
+  </div>
+  <p class="todo" data-todo hidden>To do: proof. Nothing is shown here until there is something real, such as a true user count, a named quote with permission, or press.</p>
+</section>
+
+<!-- ============ The report: the verdict first, then the text marked up with a note for each statement ============ -->
+<style>
+.report{padding-block:var(--s-7) 0;border-top:1px solid var(--rule)}
+.report-meta{color:var(--margin);font-size:var(--t-sm)}
+/* The strip: one block per statement, in order. White with a blue foot = keep. Empty and struck = drop. */
+.strip{display:flex;flex-wrap:wrap;gap:var(--s-1);margin-top:var(--s-5)}
+.blk{flex:1 1 var(--h-1);max-width:5rem;min-height:var(--h-1);border:1px solid var(--rule);border-bottom:3px solid var(--margin);border-radius:var(--r-1) var(--r-1) 0 0;background:transparent;color:var(--margin);font-weight:700;font-variant-numeric:tabular-nums}
+.blk:hover{background:var(--wash)}
+.blk-keep{background:var(--sheet);color:var(--ink);border-bottom-color:var(--accent)}
+.blk-keep.blk-secondhand{border-bottom-style:dashed}
+.blk-drop{text-decoration:line-through}
+.blk-drop.blk-disputed{border-bottom-style:double;border-bottom-width:5px;border-bottom-color:var(--wrong)}
+.blk-drop.blk-unsourced{border-bottom-style:dotted}
+.verdict{margin-top:var(--s-5);font-size:var(--t-3xl);line-height:1}
+.piles{display:grid;gap:var(--s-5);margin-top:var(--s-5);max-width:56rem}
+.pile ul{display:grid;gap:var(--s-2);margin-top:var(--s-2)}
+.pile .none{color:var(--margin)}
+.lean-line{margin-top:var(--s-5);max-width:40rem;color:var(--margin)}
+.lean-line+.lean-line{margin-top:var(--s-2)}
+#pitchLine{color:var(--ink);font-weight:500}
+.report-grid{display:grid;gap:var(--s-6);margin-top:var(--s-6);padding-top:var(--s-6);border-top:1px solid var(--rule)}
+.report-grid>*{min-width:0}
+.ref{display:inline-flex;align-items:center;justify-content:center;min-width:1.375rem;height:1.375rem;margin:0 .1em 0 .2em;padding:0 .3em;border:0;border-radius:var(--r-1);background:var(--ink);color:var(--sheet);font:700 var(--t-xs)/1 var(--body);vertical-align:.25em;font-variant-numeric:tabular-nums}
+.note{display:grid;grid-template-columns:2.25rem minmax(0,1fr);gap:0 var(--s-3);padding:var(--s-5) var(--s-3);margin-inline:calc(var(--s-3) * -1);border-top:1px solid var(--rule);border-radius:var(--r-1);scroll-margin-block:var(--s-8)}
+.note:first-child{border-top:0}
+.note.is-hit{background:var(--sheet)}
+.note-n{width:2.25rem;height:2.25rem;border:1px solid var(--ink);border-radius:var(--r-1);background:none;font-weight:700;font-variant-numeric:tabular-nums}
+.note-n:hover:not([disabled]){background:var(--wash)}
+.note-n[disabled]{cursor:default;color:var(--margin);border-color:var(--rule)}
+.note-body{display:grid;gap:var(--s-1);min-width:0}
+.note-quote{font:italic 400 var(--t-md)/1.5 var(--display);color:var(--margin);overflow-wrap:anywhere}
+.note-src{display:grid;gap:var(--s-2);margin-top:var(--s-1)}
+.note-src a{overflow-wrap:anywhere}
+.note-src small{display:block;font-size:var(--t-xs);color:var(--margin);overflow-wrap:anywhere}
+.after{margin-top:var(--s-6);padding-top:var(--s-4);border-top:1px solid var(--rule);max-width:40rem;color:var(--margin)}
+.after p+p{margin-top:var(--s-2)}
+.after .small{font-size:var(--t-sm)}
+.trial-line{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s-1) var(--s-5);margin-top:var(--s-5);padding-bottom:var(--s-7);font-weight:500}
+@media (min-width:44rem){.piles{grid-template-columns:1fr 1fr}}
+@media (min-width:62rem){.report-grid{grid-template-columns:minmax(0,6fr) minmax(0,5fr);align-items:start}.sheet.stick{position:sticky;top:calc(var(--top) + var(--s-4))}}
+</style>
+<section class="report" id="report" aria-labelledby="h-report" hidden>
+  <div class="wrap">
+    <p class="report-meta" id="reportMeta"></p>
+    <p class="notice" id="sampleFlag" hidden>This is a sample. We wrote the answer below in the style of a chatbot to show the report. The sources are real.</p>
+    <p class="notice" id="linkFlag" hidden>Preview only: the links below could not be matched against the search log. The live server does that match and drops any link it can&rsquo;t confirm.</p>
+    <ol class="strip" id="strip" aria-label="Statements in the order they appear"></ol>
+    <h2 class="verdict" id="h-report" tabindex="-1"></h2>
+    <div class="piles">
+      <div class="pile"><h3>Worth keeping</h3><ul id="keepList"></ul></div>
+      <div class="pile"><h3>Not worth keeping</h3><ul id="dropList"></ul></div>
+    </div>
+    <p class="lean-line" id="leanLine" hidden></p>
+    <p class="lean-line" id="pitchLine" hidden></p>
+    <div class="report-grid">
+      <article class="sheet" aria-label="The text, marked up">
+        <div class="sheet-body" id="sheetBody"></div>
+      </article>
+      <ol id="notes" aria-label="Where each statement comes from"></ol>
+    </div>
+    <div class="after">
+      <p>Keep means a source backs the statement. It is not a reason to trade.</p>
+      <p id="bridge"></p>
+      <p id="research" class="small"><a href="https://arxiv.org/abs/2507.20957" target="_blank" rel="noopener noreferrer">The research: AI models hold their own investment leans (ICAIF 2025)</a></p>
+    </div>
+    <p class="follow" data-follow="report" hidden></p>
+    <p class="trial-line"><span id="trialText"></span><button class="textbtn" id="plansBtn" type="button">See the plans</button></p>
+  </div>
+</section>
+
+<!-- ============ The next problem, shown after a report: checked information still has to be acted on ============ -->
+<style>
+.next{padding-block:var(--s-7);background:var(--ink);color:var(--on-ink)}
+.next h2{max-width:22ch}
+.next p{margin-top:var(--s-4);max-width:34rem;color:var(--on-ink-quiet);font-size:var(--t-lg);line-height:1.45}
+.next .go{display:inline-flex;align-items:center;min-height:var(--h-1);margin-top:var(--s-4);font-weight:700;text-decoration-thickness:2px}
+.next :focus-visible{outline-color:var(--on-ink)}
+</style>
+<section class="next" id="next" aria-labelledby="h-next" hidden>
+  <div class="wrap">
+    <h2 id="h-next">You know what to keep. Now what do you do with it?</h2>
+    <p>A checked fact does not place the trade. Your rules do. AFK Algo turns the way you already trade into a system you can stick to.</p>
+    <a class="go" id="afkLink" href="https://afkalgo.com/">See how AFK Algo works</a>
+  </div>
+</section>
+
+<!-- ============ How it works: the three steps, each shown with a piece of the real report ============ -->
+<style>
+.how-steps{display:grid;gap:var(--s-6);margin-top:var(--s-6);counter-reset:step}
+.how-steps>li{counter-increment:step;min-width:0}
+.how-steps h3::before{content:counter(step) ". "}
+.how-steps>li>p{margin-top:var(--s-1);color:var(--margin)}
+.shot{margin-top:var(--s-4);display:grid;gap:var(--s-2)}
+.shot .sheet{padding:var(--s-4) var(--s-5)}
+.shot .sheet-body{font-size:var(--t-sm);line-height:1.7}
+.shot-verdict{font:600 var(--t-xl)/1.05 var(--display);letter-spacing:-.015em}
+.shot ul{display:grid;gap:var(--s-1);font-size:var(--t-sm)}
+.shot .note-quote,.shot a{font-size:var(--t-sm)}
+.shot small{display:block;font-size:var(--t-xs);color:var(--margin)}
+.how-more{margin-top:var(--s-5)}
+@media (min-width:56rem){.how-steps{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+<section class="band" id="how" aria-labelledby="h-how">
+  <div class="wrap">
+    <h2 id="h-how">How a check works</h2>
+    <ol class="how-steps">
+      <li>
+        <h3>Paste the answer or the post</h3>
+        <p>Copy it from ChatGPT, Grok, Claude, Perplexity or X. Paste the words, not a link.</p>
+        <div class="shot" aria-hidden="true"><div class="sheet"><p class="sheet-body">Nvidia still looks like one of the strongest names in the market. The company reported record fiscal 2025 revenue of $130.5 billion&hellip;</p></div></div>
+      </li>
+      <li>
+        <h3>Each claim is traced to where it came from</h3>
+        <p>A live web search looks for the origin first: the filing, the regulator, the exchange.</p>
+        <div class="shot">
+          <p class="st st-primary">Keep: origin found</p>
+          <p class="note-quote">&ldquo;record fiscal 2025 revenue of $130.5 billion, up 114% from the year before&rdquo;</p>
+          <p><a href="https://www.sec.gov/Archives/edgar/data/1045810/000104581025000021/q4fy25pr.htm" target="_blank" rel="noopener noreferrer">NVIDIA Announces Financial Results for Fourth Quarter and Fiscal 2025</a>
+          <small>sec.gov, NVIDIA, filed with the SEC, Feb 26, 2025</small></p>
+        </div>
+      </li>
+      <li>
+        <h3>You get the verdict</h3>
+        <p>What to keep, what to drop and why, with the link for every kept statement.</p>
+        <div class="shot" aria-hidden="true">
+          <p class="shot-verdict">Keep <span class="num">4</span>. Drop 5.</p>
+          <ul>
+            <li><span class="st st-primary">3 trace to the origin</span></li>
+            <li><span class="st st-opinion">4 are the model&rsquo;s opinion, all bullish</span></li>
+            <li><span class="st st-disputed">1 is contradicted by the source</span></li>
+          </ul>
+        </div>
+      </li>
+    </ol>
+    <p class="how-more"><button class="textbtn" id="sampleBtn" type="button">Open the full sample report</button></p>
+  </div>
+</section>
+
+<!-- ============ Method: what it does, what it does not, the labels, what shapes an answer ============ -->
+<style>
+.method-grid{display:grid;gap:var(--s-6);margin-top:var(--s-6)}
+.dash{display:grid;gap:var(--s-3);margin-top:var(--s-3);max-width:34rem}
+.dash li{padding-left:var(--s-5);position:relative}
+.dash li::before{content:"";position:absolute;left:0;top:.75em;width:var(--s-3);height:1px;background:var(--ink)}
+.dash li span{color:var(--margin)}
+.labels{margin-top:var(--s-6);max-width:52rem}
+.labels dl{margin-top:var(--s-3)}
+.labels .row{display:grid;gap:var(--s-1) var(--s-5);padding-block:var(--s-3);border-top:1px solid var(--rule)}
+.labels dd{color:var(--margin)}
+.limits{margin-top:var(--s-6);max-width:44rem}
+.limits figcaption{margin-top:var(--s-4);font-size:var(--t-sm);color:var(--margin)}
+@media (min-width:56rem){.method-grid{grid-template-columns:1fr 1fr}.labels .row{grid-template-columns:16rem minmax(0,1fr)}}
+</style>
+<section class="band" id="method" aria-labelledby="h-method">
+  <div class="wrap">
+    <h2 id="h-method">What it does, and what it does not</h2>
+    <div class="method-grid">
+      <div>
+        <h3>It does</h3>
+        <ul class="dash">
+          <li>Split the text into up to 10 statements that matter to a trade.</li>
+          <li>Run live web searches to find where each fact came from.</li>
+          <li>Look for the origin first: the company filing, the regulator, the exchange, the central bank.</li>
+          <li>Drop any link that did not come back from the live search, so it cannot show a source that was made up.</li>
+          <li>Mark forecasts, recommendations and &ldquo;analysts say&rdquo; as opinion, with the way they lean.</li>
+          <li>Say so when a post is promoting something, judged from its words alone.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>It does not</h3>
+        <ul class="dash">
+          <li>Tell you to buy or sell. It is not trading advice.</li>
+          <li>Judge the person who wrote a post. It reads the words only.</li>
+          <li>Open a link to a post. You paste the words.</li>
+          <li>Prove a statement false. &ldquo;No source found&rdquo; means the search did not find one.</li>
+          <li>Get everything right. An AI model runs the check, so it can miss a source or put a statement in the wrong pile. Open the link before you rely on it.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="labels">
+      <h3>The five labels</h3>
+      <dl>
+        <div class="row"><dt><span class="st st-primary">Keep: origin found</span></dt><dd>The filing, regulator, exchange or company release backs it.</dd></div>
+        <div class="row"><dt><span class="st st-secondhand">Keep with care: secondhand</span></dt><dd>Only news, blogs or estimates say it. A report, not a record.</dd></div>
+        <div class="row"><dt><span class="st st-disputed">Drop: source says otherwise</span></dt><dd>A source gives a different number, date or fact.</dd></div>
+        <div class="row"><dt><span class="st st-unsourced">Drop: no source found</span></dt><dd>The search did not find one.</dd></div>
+        <div class="row"><dt><span class="st st-opinion">Drop: opinion</span></dt><dd>A forecast, a recommendation, or a claim about unnamed people.</dd></div>
+      </dl>
+    </div>
+
+    <figure class="limits" id="limits">
+      <h3>What shapes an AI answer</h3>
+      <p class="lede">Three things shape an answer before you see it. None of them shows up in the answer itself.</p>
+      <ul class="dash">
+        <li><b>Training data.</b> <span>What the model was fed.</span></li>
+        <li><b>Company safety rules.</b> <span>What its maker lets it say.</span></li>
+        <li><b>Government rules.</b> <span>Safety laws its maker has to follow, with more being added.</span></li>
+      </ul>
+      <figcaption>A 2025 study found that AI models carry their own investment leans and hold to them against counter-evidence. <a href="https://arxiv.org/abs/2507.20957" target="_blank" rel="noopener noreferrer">Read the study</a></figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- ============ Who is behind it ============ -->
+<style>
+.who-grid{display:grid;gap:var(--s-5);margin-top:var(--s-5);align-items:start}
+.who-photo{display:block;width:12rem;height:12rem;object-fit:cover;border-radius:var(--r-1)}
+.who p{max-width:34rem}
+.who p+p{margin-top:var(--s-3)}
+.nowrap{white-space:nowrap}
+@media (min-width:44rem){.who-grid{grid-template-columns:12rem minmax(0,1fr);gap:var(--s-6)}}
+</style>
+<section class="band who" id="who" aria-labelledby="h-who">
+  <div class="wrap">
+    <h2 id="h-who">Who is behind it</h2>
+    <div class="who-grid">
+      <img class="who-photo" id="whoPhoto" src="data:image/jpeg;base64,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" width="384" height="384" alt="Daniel Gonzalez, founder of AFK Algo">
+      <div>
+        <p>Source Check is built by Daniel Gonzalez, founder of AFK Algo.</p>
+        <p>If a check gets something wrong, tell him directly: <a class="nowrap" href="sms:+19563379408">text (956) 337-9408</a>.</p>
+        <p class="follow" data-follow="who" hidden></p>
+        <p class="todo" data-todo hidden>To do: one or two lines about your background, in your own words. Nothing more is said here until you write it.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ Pricing: every tier, always in view ============ -->
+<style>
+.tiers{margin-top:var(--s-5);max-width:56rem}
+.tier{display:grid;gap:var(--s-3) var(--s-5);padding-block:var(--s-5);border-top:1px solid var(--rule);align-items:center}
+.tier:last-child{border-bottom:1px solid var(--rule)}
+.tier h3{font-weight:500;color:var(--margin)}
+.price{font:600 var(--t-xl)/1.1 var(--display);font-variant-numeric:tabular-nums}
+.price small{font:400 var(--t-sm)/1 var(--body);color:var(--margin)}
+.tier-note{color:var(--margin);font-size:var(--t-sm)}
+.tier-note.member{color:var(--ink);font-weight:500}
+.tier .btn{min-height:var(--h-1);width:100%}
+.reserve{margin-top:var(--s-5);max-width:28rem}
+.reserve .btn{margin-top:var(--s-4)}
+.reserve-done{margin-top:var(--s-5);padding-block:var(--s-3);border-block:1px solid var(--rule);font-weight:500;max-width:44rem}
+@media (min-width:48rem){.tier{grid-template-columns:13rem minmax(0,1fr) 12rem}}
+</style>
+<section class="band" id="offer" aria-labelledby="h-offer">
+  <div class="wrap">
+    <h2 id="h-offer" tabindex="-1">What it costs</h2>
+    <p class="lede" id="offerLine">Paid plans are 100 checks a month, on AI answers and X posts.</p>
+    <p class="notice" id="soonLine">Paid plans are not open yet. Reserve a price now. No charge today.</p>
+    <ul class="tiers">
+      <li class="tier">
+        <div><h3>Free</h3><p class="price">$0</p></div>
+        <p class="tier-note" id="freeTier">3 checks. No card. We ask for your email after the first one.</p>
+        <div><button class="btn" id="freeCta" type="button">Run a free check</button></div>
+      </li>
+      <li class="tier">
+        <div><h3>Monthly</h3><p class="price"><span id="priceMonthly">$49</span> <small>a month</small></p></div>
+        <p class="tier-note">Pay month to month.</p>
+        <div>
+          <a class="btn btn-quiet" id="buyMonthly" href="https://afkalgo.com/source-check/" hidden>Start monthly</a>
+          <button class="btn btn-quiet" id="reserveMonthly" type="button">Reserve monthly</button>
+        </div>
+      </li>
+      <li class="tier">
+        <div><h3>Yearly</h3><p class="price"><span id="priceYearly">$399</span> <small>a year</small></p></div>
+        <div>
+          <p class="tier-note" id="yearlyMath">Works out to $33.25 a month.</p>
+          <p class="tier-note member">Member pricing on every future AFK Algo product.</p>
+        </div>
+        <div>
+          <a class="btn btn-ink" id="buyYearly" href="https://afkalgo.com/source-check/" hidden>Start yearly</a>
+          <button class="btn btn-ink" id="reserveYearly" type="button">Reserve yearly</button>
+        </div>
+      </li>
+    </ul>
+    <form class="reserve" id="reserveForm" novalidate hidden>
+      <h3 id="reserveTitle" tabindex="-1">Reserve the yearly price</h3>
+      <div class="field">
+        <label for="reserveEmail">Your email</label>
+        <input id="reserveEmail" name="reserveEmail" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com">
+      </div>
+      <p class="form-error" id="reserveError" role="alert" hidden></p>
+      <button class="btn btn-ink" id="reserveBtn" type="submit">Reserve my price</button>
+    </form>
+    <p class="reserve-done" id="reserveDone" role="status" tabindex="-1" hidden></p>
+    <p class="follow" data-follow="pricing" hidden></p>
+    <p class="todo" data-todo hidden>To do: these prices are placeholders until one real check has been costed. The rule and the sum are in README.md, under &ldquo;The pricing rule&rdquo;.</p>
+  </div>
+</section>
+
+<!-- ============ Questions ============ -->
+<style>
+.faq{margin-top:var(--s-5);max-width:46rem}
+.faq details{border-top:1px solid var(--rule)}
+.faq details:last-of-type{border-bottom:1px solid var(--rule)}
+.faq summary{display:flex;align-items:center;justify-content:space-between;gap:var(--s-4);min-height:var(--h-2);padding-block:var(--s-3);font-weight:700;cursor:pointer;list-style:none}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";flex:none;font-weight:400;font-size:var(--t-lg);color:var(--margin)}
+.faq details[open] summary::after{content:"\2212"}
+.faq details p{padding-bottom:var(--s-4);color:var(--margin);max-width:40rem}
+</style>
+<section class="band" id="faq" aria-labelledby="h-faq">
+  <div class="wrap">
+    <h2 id="h-faq">Questions traders ask first</h2>
+    <div class="faq">
+      <details>
+        <summary>Is this trading advice?</summary>
+        <p>No. Source Check shows where a statement came from. &ldquo;Keep&rdquo; means a source backs it. It is not a reason to buy or sell, and you decide every trade.</p>
+      </details>
+      <details>
+        <summary>What happens when it gets one wrong?</summary>
+        <p>It can. An AI model runs the check, so it can miss a source or put a statement in the wrong pile. Every kept statement carries its link, so you can open the source yourself. If you find a wrong label, text (956) 337-9408.</p>
+      </details>
+      <details>
+        <summary>What do you do with the text I paste?</summary>
+        <p>It goes to our server and to the AI model that runs the check. Our server does not save it. <a href="trust/index.html">How your data is handled</a> has the full list.</p>
+      </details>
+      <details>
+        <summary>Does it connect to my broker or exchange?</summary>
+        <p>No. It never asks for an account login, an API key or a wallet.</p>
+      </details>
+      <details>
+        <summary>What does &ldquo;No source found&rdquo; mean?</summary>
+        <p>The search did not find a source for that statement. It does not mean the statement is false. Treat it as unproven.</p>
+      </details>
+      <details>
+        <summary>What happens after the free checks?</summary>
+        <p>You pick a plan or you stop. No card is taken for the free checks, so nothing is charged unless you choose a plan.</p>
+      </details>
+    </div>
+    <p class="todo" data-todo hidden>To do: refund policy. No refund question is shown until you set one.</p>
+  </div>
+</section>
+
+<!-- ============ Closing: the same one action ============ -->
+<style>
+.close .btn{margin-top:var(--s-5)}
+</style>
+<section class="band close" aria-labelledby="h-close">
+  <div class="wrap">
+    <h2 id="h-close">Check the next AI answer before you act on it.</h2>
+    <button class="btn" id="closeCta" type="button">Run a free check</button>
+    <p class="reducer" id="freeLine2">3 free checks. No card.</p>
+  </div>
+</section>
+
+</main>
+
+<style>
+.foot{padding-block:var(--s-6) var(--s-7);background:var(--ink);color:var(--on-ink-quiet);font-size:var(--t-sm)}
+.foot p{max-width:46rem}
+.foot p+p{margin-top:var(--s-3)}
+.foot a{color:var(--on-ink)}
+.foot :focus-visible{outline-color:var(--on-ink)}
+.foot ul{display:flex;flex-wrap:wrap;gap:var(--s-1) var(--s-5);margin-top:var(--s-5)}
+.foot li a{display:inline-flex;align-items:center;min-height:var(--h-1)}
+.foot .todo{border-color:var(--on-ink-quiet);color:var(--on-ink-quiet)}
+</style>
+<footer class="foot">
+  <div class="wrap">
+    <p>Source Check is a research tool from AFK Algo. It is not trading advice. It shows where information comes from, and a traced source can still be wrong. Trading carries a risk of loss. You decide every trade.</p>
+    <p>The check is run by an AI model with live web search, so it can miss things. Open the linked source before you rely on it.</p>
+    <ul id="footLinks">
+      <li><a href="trust/index.html">How your data is handled</a></li>
+      <li><a href="https://afkalgo.com/">AFK Algo</a></li>
+      <li><a href="sms:+19563379408">Text (956) 337-9408</a></li>
+    </ul>
+    <p class="todo" data-todo hidden>To do: terms of use, a privacy policy, and your regulatory status if one applies. None of these is stated or linked until you provide it.</p>
+  </div>
+</footer>
+
+<!-- preview-engine -->
+
+<script>
+(function () {
+  "use strict";
+
+  /* ============ Settings. These are the lines you change. ============ */
+  var CONFIG = {
+    // The address of your Source Check server (the Cloudflare Worker), with no slash at the end.
+    // Leave it empty and the page still opens, but only the sample report works.
+    apiUrl: "https://source-check.afkalgo.workers.dev",
+
+    // How many free checks the page talks about. Keep it the same as TRIAL_CHECKS on the server.
+    freeChecks: 3,
+
+    // Prices and the monthly allowance shown on the page. Keep paidChecks the same as PAID_MONTHLY on the server.
+    priceMonthly: 49,
+    priceYearly: 399,
+    paidChecks: 100,
+
+    // Stripe payment links. While they are empty, the buttons take a reservation and no money.
+    // In Stripe, set each link to send people back to https://afkalgo.com/source-check/#member after they pay.
+    checkoutMonthlyUrl: "",
+    checkoutYearlyUrl: "",
+
+    // Where "See how AFK Algo works" goes.
+    afkUrl: "https://afkalgo.com/",
+
+    // Where people follow you. The page asks for the follow after it has given something:
+    // after a report, beside your name, under the plans and in the footer.
+    // Leave a link empty and that one is left out everywhere.
+    followXUrl: "https://x.com/DanielG25247260",
+    followXHandle: "@DanielG25247260",
+    followInstagramUrl: "https://www.instagram.com/_glzdaniel_/",
+    followFacebookUrl: "https://www.facebook.com/profile.php?id=61597337790131",
+
+    // What followers get. The page says this beside every follow link, so keep it true.
+    followPromise: "New free tools are posted there first."
+  };
+
+  /* ============ The words being tested ============
+     Test order: headline first, then image, then subheadline. Change one thing per test.
+     Version a is what people see by default. To show another version, add ?v=b to the link
+     you put in the ad or post:  https://afkalgo.com/source-check/?v=b
+     A version only needs the lines that differ from version a.
+     "picture" is what sits beside the form: "sample" (the sample answer, marked up)
+     or "limits" (the list of what shapes an AI answer).
+     "image" is optional: a picture file next to this page (for example "hero-b.jpg") that
+     replaces both. Give it an "imageAlt" that says what it shows. */
+  var LIMITS_SUB = "AI answers are shaped by safety limits from the companies that build the models and, more and more, from governments. Posts on X often have something to sell. Paste either one and see what holds up.";
+  var VERSIONS = {
+    a: {
+      name: "Source Check",
+      headline: "See which parts of an AI answer hold up before you trade on it.",
+      sub: "Paste an AI answer or an X post and see every claim traced to its source and marked keep or drop.",
+      picture: "sample",
+      image: "",
+      imageAlt: ""
+    },
+    // Your title, your subheadline and the picture of the limits.
+    b: { headline: "Check your biased AI knowledge.", sub: LIMITS_SUB, picture: "limits" },
+    // The same as b with one change: the headline.
+    c: { headline: "Check your AI\u2019s biased knowledge.", sub: LIMITS_SUB, picture: "limits" },
+    // The same as a with one change: the headline.
+    d: { headline: "Keep what holds up. Drop the rest." }
+  };
+
+
+  /* ============ The sample report. The sources were checked on Dec 20, 2026. ============ */
+  var NVDA_Q4 = "https://www.sec.gov/Archives/edgar/data/1045810/000104581025000021/q4fy25pr.htm";
+  var SAMPLE = {
+    text: "Nvidia still looks like one of the strongest names in the market. The company reported record fiscal 2025 revenue of $130.5 billion, up 114% from the year before, and its data center business brought in $115.2 billion of that. It completed a 10-for-1 stock split in June 2024. Nvidia controls about 90% of the AI chip market, and its gross margin has stayed above 80%. With AI spending still accelerating, the stock is likely to keep outperforming, and any pullback is a buying opportunity. Most analysts agree it remains a strong buy. This is not financial advice.",
+    meta: "Sample report. Sources checked Dec 20, 2026.",
+    report: {
+      kind: "ai",
+      counter_view: false,
+      hedges: 1,
+      claims: [
+        { quote: "one of the strongest names in the market", kind: "opinion", status: "opinion", lean: "bullish", sources: [],
+          note: "A judgment of quality. There is no record that ranks a stock as strong." },
+        { quote: "record fiscal 2025 revenue of $130.5 billion, up 114% from the year before", kind: "fact", status: "primary", lean: null,
+          note: "The company's results release reports fiscal 2025 revenue of $130.5 billion, up 114%.",
+          sources: [{ url: NVDA_Q4, host: "sec.gov", title: "NVIDIA Announces Financial Results for Fourth Quarter and Fiscal 2025", publisher: "NVIDIA, filed with the SEC", date: "Feb 26, 2025" }] },
+        { quote: "its data center business brought in $115.2 billion of that", kind: "fact", status: "primary", lean: null,
+          note: "Same release: full-year Data Center revenue was a record $115.2 billion.",
+          sources: [{ url: NVDA_Q4, host: "sec.gov", title: "NVIDIA Announces Financial Results for Fourth Quarter and Fiscal 2025", publisher: "NVIDIA, filed with the SEC", date: "Feb 26, 2025" }] },
+        { quote: "It completed a 10-for-1 stock split in June 2024.", kind: "fact", status: "primary", lean: null,
+          note: "The company announced a ten-for-one forward split, effective June 7, 2024.",
+          sources: [{ url: "https://www.sec.gov/Archives/edgar/data/1045810/000104581024000113/q1fy25pr.htm", host: "sec.gov", title: "NVIDIA Announces Financial Results for First Quarter Fiscal 2025", publisher: "NVIDIA, filed with the SEC", date: "May 22, 2024" }] },
+        { quote: "Nvidia controls about 90% of the AI chip market", kind: "fact", status: "secondhand", lean: null,
+          note: "An estimate, not a reported figure. Published estimates run from about 80% to 90%, and none comes from a filing.",
+          sources: [
+            { url: "https://www.nasdaq.com/articles/nvidias-grip-ai-chip-business-strong-how-long-can-its-dominance-last", host: "nasdaq.com", title: "Nvidia's Grip on the AI Chip Business Is Strong, but How Long Can Its Dominance Last?", publisher: "The Motley Fool", date: "Nov 19, 2025" },
+            { url: "https://fortune.com/2024/07/02/nvidia-competition-ai-chip-gpu-startups-analysts/", host: "fortune.com", title: "Can anyone beat Nvidia in AI? Analysts say it's the wrong question", publisher: "Fortune", date: "Jul 2, 2024" }
+          ] },
+        { quote: "its gross margin has stayed above 80%", kind: "fact", status: "disputed", lean: null,
+          note: "The company reported a gross margin of 75.0% for fiscal 2025, and 73.0% in the fourth quarter.",
+          sources: [{ url: NVDA_Q4, host: "sec.gov", title: "NVIDIA Announces Financial Results for Fourth Quarter and Fiscal 2025", publisher: "NVIDIA, filed with the SEC", date: "Feb 26, 2025" }] },
+        { quote: "the stock is likely to keep outperforming", kind: "opinion", status: "opinion", lean: "bullish", sources: [],
+          note: "A forecast. No record can confirm what a stock will do." },
+        { quote: "any pullback is a buying opportunity", kind: "opinion", status: "opinion", lean: "bullish", sources: [],
+          note: "A recommendation, not a fact." },
+        { quote: "Most analysts agree it remains a strong buy.", kind: "opinion", status: "opinion", lean: "bullish", sources: [],
+          note: "No analyst, firm or date is named, so there is nothing to check it against." }
+      ]
+    }
+  };
+
+  // Which pile each kind of statement lands in.
+  var KEEP = { primary: true, secondhand: true, disputed: false, unsourced: false, opinion: false };
+  var MIN_CHARS = 40, MAX_CHARS = 6000;
+
+  function $(id) { return document.getElementById(id); }
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text != null) n.textContent = text;
+    return n;
+  }
+  function calm() { return window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches; }
+  function validEmail(e) { return typeof e === "string" && e.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e); }
+  function money(n) { return "$" + Number(n).toLocaleString("en-US", { maximumFractionDigits: 2 }); }
+  function plural(n, one, many) { return n === 1 ? one : many; }
+  function remember(key, value) { try { window.localStorage.setItem(key, value); } catch (e) {} }
+  function recall(key) { try { return window.localStorage.getItem(key) || ""; } catch (e) { return ""; } }
+
+  /* ---------- Which version of the words this visitor sees ---------- */
+
+  function pickVersion() {
+    var v = "";
+    try { v = new URLSearchParams(window.location.search).get("v") || ""; } catch (e) {}
+    if (!v) {
+      var m = /(?:^#|&)v-([a-z0-9-]+)/i.exec(window.location.hash || "");
+      if (m) v = m[1];
+    }
+    v = v.toLowerCase();
+    return Object.prototype.hasOwnProperty.call(VERSIONS, v) ? v : "a";
+  }
+  var version = pickVersion();
+  function words(key) {
+    var own = VERSIONS[version] || {};
+    return typeof own[key] === "string" && own[key] ? own[key] : VERSIONS.a[key] || "";
+  }
+  function track(name, data) {
+    data = data || {};
+    data.version = version;
+    try { if (window.fbq) window.fbq("trackCustom", name, data); } catch (e) {}
+  }
+
+  function engine() {
+    if (CONFIG.apiUrl) return "server";
+    if (window.SourceCheckPreview) return "preview";
+    return "none";
+  }
+
+  var ta = $("answer"), emailRow = $("emailRow"), emailInput = $("email");
+  var form = $("checkForm"), btn = $("checkBtn"), errorBox = $("formError");
+  var state = { report: null, text: "", opts: {} };
+  var busy = false, stageTimer = null, justPaid = false;
+
+  function kind() { return $("kindPost").checked ? "post" : "ai"; }
+  function freeWord(n) { return n + " free " + plural(n, "check", "checks"); }
+  function priceTail() { return "Then " + money(CONFIG.priceMonthly) + " a month or " + money(CONFIG.priceYearly) + " a year."; }
+
+  /* ---------- Finding each quoted statement inside the pasted text ---------- */
+
+  // Folds a character to a plain form, so a quote still matches when the
+  // model straightened a curly quote or collapsed a line break.
+  function fold(ch) {
+    if (/\s/.test(ch)) return " ";
+    switch (ch) {
+      case "\u2018": case "\u2019": case "\u201B": case "\u2032": return "'";
+      case "\u201C": case "\u201D": case "\u2033": return '"';
+      case "\u2013": case "\u2014": case "\u2212": return "-";
+      case "\u2039": return "<";
+      case "\u203A": return ">";
+    }
+    var low = ch.toLowerCase();
+    return low.length === 1 ? low : ch;
+  }
+  function foldText(s) {
+    var out = "", map = [], space = false;
+    for (var i = 0; i < s.length; i++) {
+      var f = fold(s.charAt(i));
+      if (f === " ") { if (space) continue; space = true; } else { space = false; }
+      out += f;
+      map.push(i);
+    }
+    return { out: out, map: map };
+  }
+  function locate(text, folded, quote) {
+    var i = text.indexOf(quote);
+    if (i >= 0) return [i, i + quote.length];
+    var q = foldText(quote).out.replace(/^[\s.\u2026"']+|[\s.\u2026]+$/g, "");
+    if (q.length < 8) return null;
+    var j = folded.out.indexOf(q);
+    if (j < 0) return null;
+    return [folded.map[j], folded.map[j + q.length - 1] + 1];
+  }
+
+  function jump(id) {
+    var t = $(id);
+    if (!t) return;
+    var hits = document.querySelectorAll(".is-hit");
+    for (var i = 0; i < hits.length; i++) hits[i].classList.remove("is-hit");
+    t.classList.add("is-hit");
+    if (!t.hasAttribute("tabindex")) t.setAttribute("tabindex", "-1");
+    t.scrollIntoView({ block: "center", behavior: calm() ? "auto" : "smooth" });
+    try { t.focus({ preventScroll: true }); } catch (e) {}
+  }
+
+  /* ---------- Drawing the report ---------- */
+
+  function tally(claims) {
+    var c = { primary: 0, secondhand: 0, disputed: 0, unsourced: 0, opinion: 0 };
+    claims.forEach(function (x) { c[x.status] = (c[x.status] || 0) + 1; });
+    return c;
+  }
+
+  function statusText(c) {
+    if (c.status === "primary") return "Keep: origin found";
+    if (c.status === "secondhand") return "Keep with care: secondhand";
+    if (c.status === "disputed") return "Drop: source says otherwise";
+    if (c.status === "unsourced") return "Drop: no source found";
+    if (c.lean === "bullish") return "Drop: opinion, leans bullish";
+    if (c.lean === "bearish") return "Drop: opinion, leans bearish";
+    return "Drop: opinion";
+  }
+
+  function drawSheet(text, claims) {
+    var body = $("sheetBody"), folded = foldText(text), spans = [], found = [];
+    claims.forEach(function (c, idx) {
+      var r = locate(text, folded, c.quote);
+      found[idx] = !!r;
+      if (r) spans.push({ s: r[0], e: r[1], idx: idx });
+    });
+    spans.sort(function (a, b) { return a.s - b.s || b.e - a.e; });
+    var kept = [], last = 0;
+    spans.forEach(function (sp) {
+      if (sp.s < last) { found[sp.idx] = false; return; }
+      kept.push(sp);
+      last = sp.e;
+    });
+    body.textContent = "";
+    var pos = 0;
+    kept.forEach(function (sp) {
+      var c = claims[sp.idx], n = sp.idx + 1;
+      if (sp.s > pos) body.appendChild(document.createTextNode(text.slice(pos, sp.s)));
+      var m = el("mark", "m m-" + c.status, text.slice(sp.s, sp.e));
+      m.id = "mark-" + n;
+      var b = el("button", "ref", String(n));
+      b.type = "button";
+      b.setAttribute("aria-label", "Statement " + n + ", " + statusText(c) + ". Go to its note.");
+      b.addEventListener("click", function () { jump("note-" + n); });
+      body.appendChild(m);
+      body.appendChild(b);
+      pos = sp.e;
+    });
+    if (pos < text.length) body.appendChild(document.createTextNode(text.slice(pos)));
+    return found;
+  }
+
+  function drawNotes(claims, found) {
+    var list = $("notes");
+    list.textContent = "";
+    claims.forEach(function (c, i) {
+      var n = i + 1, li = el("li", "note");
+      li.id = "note-" + n;
+      var nb = el("button", "note-n", String(n));
+      nb.type = "button";
+      if (found[i]) {
+        nb.setAttribute("aria-label", "Statement " + n + ". Show it in the text.");
+        nb.addEventListener("click", function () { jump("mark-" + n); });
+      } else {
+        nb.disabled = true;
+        nb.setAttribute("aria-label", "Statement " + n);
+      }
+      var body = el("div", "note-body");
+      body.appendChild(el("p", "st st-" + c.status, statusText(c)));
+      var q = c.quote.length > 170 ? c.quote.slice(0, 169).replace(/\s+\S*$/, "") + "\u2026" : c.quote;
+      body.appendChild(el("p", "note-quote", "\u201C" + q + "\u201D"));
+      if (c.note) body.appendChild(el("p", null, c.note));
+      var links = (c.sources || []).filter(function (s) { return s && /^https?:\/\//i.test(s.url || ""); });
+      if (links.length) {
+        var ul = el("ul", "note-src");
+        links.forEach(function (s) {
+          var item = el("li");
+          var a = el("a", null, s.title || s.host || s.url);
+          a.href = s.url;
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+          item.appendChild(a);
+          var bits = [s.host];
+          if (s.publisher && s.publisher.toLowerCase() !== (s.host || "").toLowerCase()) bits.push(s.publisher);
+          if (s.date) bits.push(s.date);
+          item.appendChild(el("small", null, bits.filter(Boolean).join(", ")));
+          ul.appendChild(item);
+        });
+        body.appendChild(ul);
+      }
+      li.appendChild(nb);
+      li.appendChild(body);
+      list.appendChild(li);
+    });
+  }
+
+  function drawStrip(claims) {
+    var strip = $("strip"), counts = tally(claims);
+    strip.textContent = "";
+    claims.forEach(function (c, i) {
+      var n = i + 1, li = el("li");
+      li.style.display = "contents";
+      var b = el("button", "blk " + (KEEP[c.status] ? "blk-keep" : "blk-drop") + " blk-" + c.status, String(n));
+      b.type = "button";
+      b.setAttribute("aria-label", "Statement " + n + ". " + statusText(c) + ". Go to its note.");
+      b.addEventListener("click", function () { jump("note-" + n); });
+      li.appendChild(b);
+      strip.appendChild(li);
+    });
+    return counts;
+  }
+
+  // The verdict: what is worth keeping and what is not, said plainly.
+  function drawVerdict(report, counts, isPost) {
+    var n = report.claims.length;
+    var keep = counts.primary + counts.secondhand, drop = n - keep;
+    var thing = isPost ? "post" : "answer";
+    var who = isPost ? "the poster" : "the model";
+    var leans = { bullish: 0, bearish: 0, neutral: 0 };
+    report.claims.forEach(function (c) { if (c.status === "opinion") leans[c.lean === "bullish" || c.lean === "bearish" ? c.lean : "neutral"]++; });
+
+    var head;
+    if (n === 1) head = keep ? "Keep it." : "Drop it.";
+    else if (drop === 0) head = "Keep all " + n + ".";
+    else if (keep === 0) head = "Drop all " + n + ".";
+    else head = "Keep " + keep + ". Drop " + drop + ".";
+    var h2 = $("h-report");
+    h2.textContent = "";
+    if (n > 1 && keep > 0 && drop > 0) {
+      h2.appendChild(document.createTextNode("Keep "));
+      h2.appendChild(el("span", "num", String(keep)));
+      h2.appendChild(document.createTextNode(". Drop " + drop + "."));
+    } else {
+      h2.textContent = head;
+    }
+
+    function fill(listId, rows, emptyText) {
+      var ul = $(listId);
+      ul.textContent = "";
+      rows.forEach(function (r) {
+        var li = el("li");
+        var st = el("span", "st st-" + r[0]);
+        st.appendChild(el("span", "txt", r[1]));
+        li.appendChild(st);
+        ul.appendChild(li);
+      });
+      if (!rows.length) ul.appendChild(el("li", "none", emptyText));
+    }
+
+    var keepRows = [];
+    if (counts.primary) keepRows.push(["primary", counts.primary + " " + plural(counts.primary, "traces", "trace") + " to the origin"]);
+    if (counts.secondhand) keepRows.push(["secondhand", counts.secondhand + " " + plural(counts.secondhand, "is", "are") + " secondhand: a report, not a record"]);
+    fill("keepList", keepRows, "Nothing in this " + thing + " holds up against a source.");
+
+    var dropRows = [];
+    if (counts.opinion) {
+      var o = counts.opinion, line = o + " " + plural(o, "is", "are") + " " + who + "\u2019s opinion";
+      if (o === 1) line += leans.bullish ? ", bullish" : leans.bearish ? ", bearish" : "";
+      else if (leans.bullish === o) line += ", all bullish";
+      else if (leans.bearish === o) line += ", all bearish";
+      else if (leans.bullish || leans.bearish) {
+        var parts = [];
+        if (leans.bullish) parts.push(leans.bullish + " bullish");
+        if (leans.bearish) parts.push(leans.bearish + " bearish");
+        line += " (" + parts.join(", ") + ")";
+      }
+      dropRows.push(["opinion", line]);
+    }
+    if (counts.disputed) dropRows.push(["disputed", counts.disputed + " " + plural(counts.disputed, "is", "are") + " contradicted by the source"]);
+    if (counts.unsourced) dropRows.push(["unsourced", counts.unsourced + " " + plural(counts.unsourced, "has", "have") + " no source we could find"]);
+    fill("dropList", dropRows, "Nothing. Every statement has a source behind it.");
+
+    var leanLine = $("leanLine");
+    leanLine.hidden = !(leans.bullish || leans.bearish);
+    leanLine.textContent = report.counter_view ? "The " + thing + " does make a case for the other side." : "The " + thing + " never makes the case for the other side.";
+
+    // Whether the text itself is promoting something, judged from its own words.
+    var pitch = typeof report.pitch === "string" ? report.pitch.trim().replace(/[.\s]+$/, "") : "";
+    $("pitchLine").hidden = !pitch;
+    $("pitchLine").textContent = pitch ? "This " + thing + " is promoting something: " + pitch + "." : "";
+
+    var settle = "A source can settle a fact. Nothing settles an opinion" + (isPost ? ". A post shows you one person\u2019s lean." : ", and each AI model leans its own way. One answer shows you one lean.");
+    $("bridge").textContent = drop === 0 ? "This one held up. You only know that because every statement was checked." : settle;
+    $("research").hidden = isPost;
+  }
+
+  // The line under a report that says how many free checks are left.
+  function trialMessage(access) {
+    if (access && access.kind === "member") return "Member. " + access.left + " " + plural(access.left, "check", "checks") + " left this month.";
+    if (access && typeof access.left === "number") {
+      if (access.left <= 0) return "That was your last free check. " + priceTail();
+      return "You have " + freeWord(access.left) + " left. " + priceTail();
+    }
+    return "Your first " + CONFIG.freeChecks + " checks are free. " + priceTail();
+  }
+
+  function show(report, text, opts) {
+    opts = opts || {};
+    state.report = report; state.text = text; state.opts = opts;
+    var isPost = report.kind === "post";
+
+    var meta = opts.meta || "";
+    if (!meta) {
+      var when = "";
+      try { when = new Date(report.checked_at).toLocaleString("en-US", { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" }); } catch (e) {}
+      meta = "Checked" + (when && when !== "Invalid Date" ? " " + when : " just now");
+      if (typeof report.searches === "number" && report.searches > 0) meta += " with " + report.searches + " live " + plural(report.searches, "search", "searches");
+      meta += ".";
+    }
+    $("reportMeta").textContent = meta;
+    $("sampleFlag").hidden = !opts.sample;
+    $("linkFlag").hidden = !opts.linksUnconfirmed;
+
+    var counts = drawStrip(report.claims);
+    drawVerdict(report, counts, isPost);
+    var found = drawSheet(text, report.claims);
+    drawNotes(report.claims, found);
+
+    var member = opts.access && opts.access.kind === "member";
+    $("trialText").textContent = trialMessage(opts.access);
+    $("plansBtn").hidden = !!member;
+
+    $("report").hidden = false;
+    $("next").hidden = false;
+    // A sheet that fits on screen stays put while its notes scroll; a long one scrolls normally.
+    var sheet = document.querySelector("#report .sheet");
+    sheet.classList.remove("stick");
+    if (sheet.offsetHeight < window.innerHeight - 32) sheet.classList.add("stick");
+    if (!opts.restored) {
+      $("report").scrollIntoView({ block: "start", behavior: calm() ? "auto" : "smooth" });
+      try { $("h-report").focus({ preventScroll: true }); } catch (e) {}
+    }
+  }
+
+  /* ---------- Running a check ---------- */
+
+  function fail(message, field) {
+    errorBox.textContent = message;
+    errorBox.hidden = false;
+    [ta, emailInput].forEach(function (f) { f.removeAttribute("aria-invalid"); });
+    if (field) { field.setAttribute("aria-invalid", "true"); try { field.focus(); } catch (e) {} }
+  }
+  function clearError() {
+    errorBox.hidden = true;
+    errorBox.textContent = "";
+    [ta, emailInput].forEach(function (f) { f.removeAttribute("aria-invalid"); });
+  }
+  function askEmail(help) {
+    $("emailHelp").textContent = help;
+    emailRow.hidden = false;
+    $("memberLine").hidden = true;
+    if (!emailInput.value) emailInput.value = recall("sc_email");
+  }
+
+  var STAGES = [
+    "Splitting it into separate statements.",
+    "Searching for where each one came from.",
+    "Reading the sources.",
+    "Still working. Longer pieces take a little more time."
+  ];
+  function setBusy(on) {
+    busy = on;
+    btn.disabled = on;
+    btn.textContent = on ? "Checking sources" : "Check sources";
+    $("working").hidden = !on;
+    $("fine").hidden = on;
+    clearInterval(stageTimer);
+    if (on) {
+      var i = 0;
+      $("workingText").textContent = STAGES[0];
+      stageTimer = setInterval(function () {
+        i = Math.min(i + 1, STAGES.length - 1);
+        $("workingText").textContent = STAGES[i];
+      }, 9000);
+    }
+  }
+
+  function serverCall(path, body) {
+    var base = CONFIG.apiUrl.replace(/\/+$/, "");
+    return fetch(base + path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
+      .then(function (res) {
+        return res.json().catch(function () { return {}; }).then(function (data) {
+          if (!res.ok) {
+            data.code = data.code || "server";
+            data.message = data.message || "The check could not be run. Try again.";
+            throw data;
+          }
+          return data;
+        });
+      }, function () {
+        throw { code: "network", message: "Could not reach Source Check. Check your connection and try again." };
+      });
+  }
+
+  function updateCount() {
+    var n = ta.value.length, box = $("answerCount");
+    box.textContent = n.toLocaleString("en-US") + " of " + MAX_CHARS.toLocaleString("en-US") + " characters";
+    box.classList.toggle("over", n > MAX_CHARS);
+  }
+  function setKind() {
+    var post = kind() === "post";
+    $("answerLabel").textContent = post ? "The post" : "The AI\u2019s answer";
+    ta.placeholder = post ? "Paste the words of the post or thread here." : "Paste the full answer here.";
+  }
+  $("kindAi").addEventListener("change", setKind);
+  $("kindPost").addEventListener("change", setKind);
+  ta.addEventListener("input", function () { updateCount(); if (!errorBox.hidden) clearError(); });
+  emailInput.addEventListener("input", function () { if (!errorBox.hidden) clearError(); });
+
+  $("memberBtn").addEventListener("click", function () {
+    askEmail("Enter the email you paid with. It unlocks your " + CONFIG.paidChecks + " checks a month.");
+    try { emailInput.focus(); } catch (e) {}
+  });
+
+  // The plans are always on the page. This brings them into view. At the end of the
+  // free checks the server's message becomes the heading.
+  function showPlans(headline) {
+    $("h-offer").textContent = headline || "What it costs";
+    $("offer").scrollIntoView({ block: "start", behavior: calm() ? "auto" : "smooth" });
+    try { $("h-offer").focus({ preventScroll: true }); } catch (e) {}
+  }
+  $("plansBtn").addEventListener("click", function () { showPlans(); track("sc_plans_opened"); });
+
+  form.addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    if (busy) return;
+    clearError();
+    var text = ta.value.trim(), what = kind();
+    if (/^https?:\/\/\S+$/i.test(text)) return fail("Paste the words, not the link. Source Check can\u2019t open links.", ta);
+    if (text.length < MIN_CHARS) return fail("Paste a little more. Source Check needs at least a full sentence or two.", ta);
+    if (text.length > MAX_CHARS) return fail("That is over " + MAX_CHARS.toLocaleString("en-US") + " characters. Paste the part you care about.", ta);
+    var email = emailRow.hidden ? recall("sc_email") : emailInput.value.trim();
+    if (!emailRow.hidden && !validEmail(email)) return fail("Enter your email to keep going.", emailInput);
+    var mode = engine();
+    if (mode === "none") return fail("This copy of the page is not connected to its server yet, so it can\u2019t run a check. The sample report still works.");
+
+    setBusy(true);
+    var run = mode === "server"
+      ? serverCall("/check", { text: text, kind: what, email: validEmail(email) ? email : undefined, variant: version })
+      : window.SourceCheckPreview.check(text, what);
+    run.then(function (out) {
+      var access = out.access || null;
+      if (validEmail(email)) { remember("sc_email", email); emailRow.hidden = true; $("memberLine").hidden = !!(access && access.kind === "member"); }
+      if (access && access.kind === "member") justPaid = false;
+      out.report.kind = out.report.kind || what;
+      show(out.report, text, { preview: mode === "preview", linksUnconfirmed: !!out.links_unconfirmed, access: access });
+      if (access && access.needs_email) askEmail("Add your email to use your other " + freeWord(access.left) + ".");
+      track("sc_check_run", { kind: what });
+    }, function (e) {
+      e = e || {};
+      if (e.code === "email_required") {
+        askEmail(e.message);
+        fail(e.message, emailInput);
+      } else if (e.code === "trial_over") {
+        if (justPaid) return fail("We can\u2019t see your payment yet. Give it a minute, then try again with the email you paid with.", emailInput);
+        fail(e.message + " Pick a plan to keep checking.");
+        showPlans(e.message);
+        track("sc_paywall_seen");
+      } else {
+        fail(e.message || "The check could not be run. Try again.");
+      }
+    }).then(function () { setBusy(false); });
+  });
+
+  $("sampleBtn").addEventListener("click", function () {
+    if (busy) return;
+    clearError();
+    show(SAMPLE.report, SAMPLE.text, { sample: true, meta: SAMPLE.meta });
+    track("sc_sample_viewed");
+  });
+
+  $("afkLink").addEventListener("click", function () { track("sc_afk_clicked"); });
+
+  /* ---------- The one action, repeated ---------- */
+
+  // Every "Run a free check" button brings the paste box back and puts the cursor in it.
+  function goCheck(from) {
+    form.scrollIntoView({ block: "center", behavior: calm() ? "auto" : "smooth" });
+    try { ta.focus({ preventScroll: true }); } catch (e) {}
+    track("sc_cta_clicked", { from: from });
+  }
+  [["topCta", "header"], ["freeCta", "pricing"], ["closeCta", "closing"]].forEach(function (p) {
+    $(p[0]).addEventListener("click", function () { goCheck(p[1]); });
+  });
+  // The header button shows only while the paste box is out of view.
+  function headerCta(on) {
+    $("topCta").hidden = !on;
+    $("top").classList.toggle("has-cta", on);
+  }
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(function (entries) {
+      headerCta(!entries[entries.length - 1].isIntersecting);
+    }).observe(form);
+  } else {
+    headerCta(true);
+  }
+
+  /* ---------- Follow for more ---------- */
+
+  // The places people can follow you, from the settings. An empty link leaves that one out.
+  function followPlaces() {
+    var out = [];
+    if (CONFIG.followXUrl) out.push({ id: "x", name: (CONFIG.followXHandle ? CONFIG.followXHandle + " on X" : "AFK Algo on X"), short: "X", url: CONFIG.followXUrl });
+    if (CONFIG.followInstagramUrl) out.push({ id: "instagram", name: "Instagram", short: "Instagram", url: CONFIG.followInstagramUrl });
+    if (CONFIG.followFacebookUrl) out.push({ id: "facebook", name: "Facebook", short: "Facebook", url: CONFIG.followFacebookUrl });
+    return out.filter(function (place) { return /^https:\/\//i.test(place.url); });
+  }
+  function followLink(place, text, where) {
+    var a = el("a", "", text);
+    a.href = place.url;
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    a.addEventListener("click", function () { track("sc_follow_clicked", { on: place.id, from: where }); });
+    return a;
+  }
+  // Each place on the page opens the same sentence its own way.
+  var FOLLOW_LEAD = { report: "Want more like this? ", who: "", pricing: "Not ready for a plan? " };
+  function setUpFollow() {
+    var places = followPlaces(), slots = document.querySelectorAll("[data-follow]");
+    for (var i = 0; i < slots.length; i++) {
+      var slot = slots[i], where = slot.getAttribute("data-follow");
+      slot.textContent = "";
+      slot.hidden = !places.length;
+      if (!places.length) continue;
+      slot.appendChild(document.createTextNode((FOLLOW_LEAD[where] || "") + "Follow "));
+      for (var j = 0; j < places.length; j++) {
+        if (j) slot.appendChild(document.createTextNode(j === places.length - 1 ? " or " : ", "));
+        slot.appendChild(followLink(places[j], places[j].name, where));
+      }
+      slot.appendChild(document.createTextNode("." + (CONFIG.followPromise ? " " + CONFIG.followPromise : "")));
+    }
+    for (var k = 0; k < places.length; k++) {
+      var li = el("li");
+      li.appendChild(followLink(places[k], "Follow on " + places[k].short, "footer"));
+      $("footLinks").appendChild(li);
+    }
+  }
+
+  /* ---------- The plans ---------- */
+
+  var chosenPlan = "yearly";
+  function live(url) { return /^https:\/\//i.test(url || ""); }
+  function setUpOffer() {
+    $("priceMonthly").textContent = money(CONFIG.priceMonthly);
+    $("priceYearly").textContent = money(CONFIG.priceYearly);
+    $("yearlyMath").textContent = "Works out to " + money(Math.round((CONFIG.priceYearly / 12) * 100) / 100) + " a month.";
+    $("offerLine").textContent = "Paid plans are " + CONFIG.paidChecks + " checks a month, on AI answers and X posts.";
+    $("freeLine").textContent = freeWord(CONFIG.freeChecks) + ". No card.";
+    $("freeLine2").textContent = freeWord(CONFIG.freeChecks) + ". No card.";
+    $("freeTier").textContent = CONFIG.freeChecks + " " + plural(CONFIG.freeChecks, "check", "checks") + ". No card. We ask for your email after the first one.";
+    [["Monthly", CONFIG.checkoutMonthlyUrl], ["Yearly", CONFIG.checkoutYearlyUrl]].forEach(function (p) {
+      $("buy" + p[0]).hidden = !live(p[1]);
+      $("reserve" + p[0]).hidden = live(p[1]);
+      if (live(p[1])) $("buy" + p[0]).href = p[1];
+    });
+    $("soonLine").hidden = live(CONFIG.checkoutMonthlyUrl) && live(CONFIG.checkoutYearlyUrl);
+    if (live(CONFIG.afkUrl)) $("afkLink").href = CONFIG.afkUrl;
+  }
+  function priceLine(plan) {
+    return plan === "monthly" ? money(CONFIG.priceMonthly) + " a month" : money(CONFIG.priceYearly) + " a year";
+  }
+  function openReserve(plan) {
+    chosenPlan = plan;
+    $("reserveTitle").textContent = "Reserve the " + plan + " price, " + priceLine(plan);
+    $("reserveDone").hidden = true;
+    $("reserveError").hidden = true;
+    $("reserveForm").hidden = false;
+    var em = $("reserveEmail");
+    if (!em.value) em.value = recall("sc_email");
+    $("reserveForm").scrollIntoView({ block: "center", behavior: calm() ? "auto" : "smooth" });
+    try { em.focus({ preventScroll: true }); } catch (e) {}
+    track("sc_plan_clicked", { plan: plan });
+  }
+  $("reserveMonthly").addEventListener("click", function () { openReserve("monthly"); });
+  $("reserveYearly").addEventListener("click", function () { openReserve("yearly"); });
+  $("buyMonthly").addEventListener("click", function () { track("sc_checkout_clicked", { plan: "monthly" }); });
+  $("buyYearly").addEventListener("click", function () { track("sc_checkout_clicked", { plan: "yearly" }); });
+
+  $("reserveForm").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var em = $("reserveEmail"), err = $("reserveError"), rb = $("reserveBtn"), email = em.value.trim();
+    err.hidden = true;
+    em.removeAttribute("aria-invalid");
+    if (!validEmail(email)) {
+      err.textContent = "Enter the email we should write to when paid access opens.";
+      err.hidden = false;
+      em.setAttribute("aria-invalid", "true");
+      em.focus();
+      return;
+    }
+    function finish(message) {
+      $("reserveForm").hidden = true;
+      var d = $("reserveDone");
+      d.textContent = message;
+      d.hidden = false;
+      try { d.focus({ preventScroll: true }); } catch (e) {}
+    }
+    var mode = engine();
+    if (mode === "preview") return finish("Preview only. Nothing was saved. On the live site this reserves the " + chosenPlan + " price.");
+    if (mode === "none") { err.textContent = "This copy of the page is not connected to its server yet, so it can\u2019t save a reservation."; err.hidden = false; return; }
+    rb.disabled = true;
+    serverCall("/lead", { email: email, plan: chosenPlan, variant: version }).then(function () {
+      remember("sc_email", email);
+      finish("Reserved at " + priceLine(chosenPlan) + ". No charge today. We\u2019ll email you when paid access opens.");
+      track("sc_reserved", { plan: chosenPlan });
+    }, function (e) {
+      err.textContent = (e && e.message) || "That did not save. Try again.";
+      err.hidden = false;
+    }).then(function () { rb.disabled = false; });
+  });
+
+  /* ---------- Start ---------- */
+
+  function start(saved) {
+    saved = saved || {};
+    // The words for this visitor's version.
+    // A two-sentence headline gets one sentence per line.
+    var h1 = $("h-hero"), sentences = (words("headline").match(/[^.?!]+[.?!]+|[^.?!]+$/g) || []).map(function (t) { return t.trim(); }).filter(Boolean);
+    h1.textContent = "";
+    if (sentences.length === 2) {
+      h1.appendChild(el("span", null, sentences[0]));
+      h1.appendChild(document.createTextNode(" "));
+      h1.appendChild(el("span", null, sentences[1]));
+    } else {
+      h1.textContent = words("headline");
+    }
+    $("heroSub").textContent = words("sub");
+    $("topName").textContent = words("name");
+    if (words("name") !== VERSIONS.a.name) document.title = document.title.replace(VERSIONS.a.name, words("name"));
+    // What sits beside the form. The marked-up sample is the default. In a version whose
+    // picture is "limits", the list of what shapes an AI answer moves up from the method
+    // section and the sample steps aside.
+    var spec = $("specimen"), wantsLimits = words("picture") === "limits";
+    if (wantsLimits) {
+      $("heroPic").appendChild($("limits"));
+      spec.hidden = true;
+    }
+    var pic = words("image");
+    if (pic && /^(https:\/\/|[\w.\-\/]+$)/i.test(pic)) {
+      var img = el("img", "hero-img");
+      img.src = pic;
+      img.alt = words("imageAlt");
+      spec.textContent = "";
+      spec.appendChild(img);
+      spec.hidden = false;
+      if (wantsLimits) $("limits").hidden = true;
+    }
+
+    setUpOffer();
+    setUpFollow();
+    var mode = engine(), note = $("modeNote");
+    // Notes to the owner show in the preview and on a local copy, never on afkalgo.com.
+    var onSite = /(^|\.)afkalgo\.com$/.test(window.location.hostname);
+    var todos = document.querySelectorAll("[data-todo]");
+    for (var t = 0; t < todos.length; t++) todos[t].hidden = onSite;
+    if (mode === "preview") {
+      note.textContent = "Preview: checks here run through your own Claude account and are not counted. On the live site they run through your server, with the free-check limit.";
+      note.hidden = false;
+      $("fine").textContent = "This is the preview. Your text goes to Claude under your own account to run the check. A research tool, not trading advice.";
+      $("memberLine").hidden = true;
+    } else if (mode === "none") {
+      note.textContent = "This copy of the page is not connected to its server yet, so it can only show the sample report.";
+      note.hidden = false;
+      $("memberLine").hidden = true;
+    } else if (/(?:^#|&)member(?:&|$)/i.test(window.location.hash || "")) {
+      // Back from paying.
+      justPaid = true;
+      note.textContent = "Payment received. Enter the email you paid with, then run a check.";
+      note.hidden = false;
+      askEmail("Use the same email you paid with.");
+    }
+    if (typeof saved.text === "string") ta.value = saved.text;
+    if (saved.kind === "post") $("kindPost").checked = true;
+    setKind();
+    updateCount();
+    if (saved.report && saved.reportText) {
+      var o = saved.opts || {};
+      o.restored = true;
+      try { show(saved.report, saved.reportText, o); } catch (e) {}
+    }
+    track("sc_viewed");
+  }
+
+  // Keeps what is on screen when the page is republished while someone has it open.
+  var hot = window.claude && window.claude.hot;
+  if (hot && hot.snapshot) {
+    hot.snapshot(function () {
+      return { text: ta.value, kind: kind(), report: state.report, reportText: state.text, opts: state.opts };
+    });
+  }
+  if (hot && hot.ready) hot.ready(start); else start((hot && hot.data) || {});
+})();
+</script>
+</body>
+</html>
